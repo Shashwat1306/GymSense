@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginFormValues } from "@/lib/validations/auth";
+import axios from "axios";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,22 +27,14 @@ export default function LoginPage() {
     setServerError("");
 
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        setServerError(data.error || "Login failed");
-        return;
-      }
-
+      await axios.post("/api/auth/login", values);
       router.push("/");
-    } catch {
-      setServerError("Something went wrong. Please try again.");
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        setServerError(err.response?.data?.error || "Login failed");
+      } else {
+        setServerError("Something went wrong. Please try again.");
+      }
     }
   }
 
